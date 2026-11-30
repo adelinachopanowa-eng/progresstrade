@@ -1369,3 +1369,121 @@ a.kt-row:hover .kt-ic{border-color:var(--green)}
 .blog-topics li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--yellow)}
 @media(max-width:640px){.blog-topics{margin-top:16px;gap:6px}.blog-topics li{padding:6px 12px;font-size:13px}}
 @media(min-width:1025px){.tour.is-ready .tour-list li{flex:1;display:flex}.tour.is-ready .tour-tab{flex:1}}
+
+/* ── Графики ──
+   Рисуват се с HTML и вграден SVG, без библиотеки: текстът остава текст
+   (чете се и от Google), а рисунката е само украса (aria-hidden).
+   Цветовете са от токените горе. */
+
+/* Класовете желязо: разрез на лист с дебелината му и колко се плаща
+   спрямо другите класове. Без числа за цени, само подредба. */
+.klas-grid{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:var(--space-4);padding:0}
+.klas{display:flex;flex-direction:column;background:var(--cream);border-radius:20px;padding:16px 16px 18px}
+.section-cream .klas{background:var(--white);box-shadow:inset 0 0 0 1px var(--line)}
+.klas-fig{position:relative;display:flex;align-items:center;justify-content:center;height:128px;padding:28px 8px 6px;margin-bottom:14px;border-radius:14px;background:var(--white)}
+.section-cream .klas-fig{background:var(--cream)}
+.klas-fig svg{width:100%;max-width:168px;height:auto}
+.klas-fig svg *{stroke:var(--green);stroke-width:1.3;stroke-linejoin:round}
+.klas-fig .t{fill:var(--mint-100)}
+.klas-fig .l{fill:#d3e1d7}
+.klas-fig .r{fill:#b8ccbe}
+.klas-fig .h{fill:var(--white)}
+.klas--top .klas-fig svg *{stroke:var(--gold-ink)}
+.klas--top .klas-fig .t{fill:var(--yellow-soft)}
+.klas--top .klas-fig .l{fill:#f3d78f}
+.klas--top .klas-fig .r{fill:var(--yellow)}
+.klas-dim{position:absolute;left:10px;top:10px;padding:3px 10px;border-radius:var(--radius-pill);background:var(--green);color:var(--white);font-size:12.5px;font-weight:600;letter-spacing:.01em;white-space:nowrap}
+.klas--top .klas-dim{background:var(--gold-ink)}
+.klas-name{font-family:var(--font-cond);font-size:var(--fs-card);font-weight:600;color:var(--ink);letter-spacing:-.015em;line-height:1.2}
+.klas-name a{color:inherit;text-decoration:none;background:linear-gradient(var(--line-2),var(--line-2)) 0 100%/100% 1px no-repeat;transition:color var(--dur-fast),background-size var(--dur-fast)}
+.klas-name a:hover{color:var(--green);background-image:linear-gradient(var(--green),var(--green))}
+.klas-what{margin-top:6px;font-size:var(--fs-3);font-weight:600;color:var(--text);line-height:1.45}
+.klas-ex{margin-top:2px;font-size:var(--fs-3);color:var(--text-soft);line-height:1.45}
+.klas-val{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:14px;font-size:var(--fs-2);color:var(--text-soft)}
+.klas-val b{color:var(--ink);font-weight:600}
+.klas-bars{display:inline-flex;gap:3px;flex-shrink:0}
+.klas-bars i{width:14px;height:8px;border-radius:3px;background:var(--line-2)}
+.klas-val[data-v="3"] .klas-bars i,.klas-val[data-v="2"] .klas-bars i:nth-child(-n+2),.klas-val[data-v="1"] .klas-bars i:first-child{background:var(--yellow)}
+@media(max-width:1100px){.klas-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){
+  .klas-grid{grid-template-columns:1fr;gap:10px}
+  .klas{display:grid;grid-template-columns:112px minmax(0,1fr);column-gap:14px;align-content:start;padding:12px}
+  .klas-fig{grid-column:1;grid-row:1 / span 4;height:auto;min-height:104px;margin:0;padding:22px 6px 6px}
+  .klas > :not(.klas-fig){grid-column:2}
+  .klas-dim{left:50%;top:6px;transform:translateX(-50%);font-size:11.5px;padding:2px 8px}
+  .klas-name{font-size:18px}
+  .klas-val{padding-top:8px}
+}
+
+/* Пояси по разстояние от площадката: схема в кръгове и местата като
+   етикети. Схемата не е карта, а показва само колко далеч е всяко място. */
+.zones{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:44px;align-items:center;margin-top:var(--space-5)}
+.zones-map svg{display:block;width:100%;height:auto}
+.zones-map text{font-family:var(--font);font-size:14px;font-weight:600;fill:var(--ink);text-anchor:middle}
+.zones-map .zm-soft{fill:var(--text-soft);font-weight:500;font-size:13px}
+.zone-list{display:grid;gap:12px}
+.zone{background:var(--white);border:1px solid var(--line);border-radius:20px;padding:18px 20px}
+.section-white .zone{background:var(--cream);border-color:transparent}
+.zone-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin-bottom:12px}
+.zone-key{align-self:center;width:16px;height:16px;border-radius:50%;flex-shrink:0;border:2px solid var(--green)}
+.zone--1 .zone-key{background:#c9dccf}
+.zone--2 .zone-key{background:var(--mint-100)}
+.zone--3 .zone-key{background:var(--yellow-soft);border-color:var(--gold-ink)}
+.zone-head b{font-family:var(--font-cond);font-size:var(--fs-7);font-weight:600;color:var(--ink);letter-spacing:-.015em;line-height:1.2}
+.zone-head span{font-size:var(--fs-2);color:var(--text-soft)}
+.zone-chips{list-style:none;display:flex;flex-wrap:wrap;gap:6px;padding:0}
+.zone-chips li{display:inline-flex;align-items:baseline;gap:6px;padding:6px 12px;border-radius:var(--radius-pill);background:var(--cream);font-size:var(--fs-3);font-weight:600;color:var(--ink);line-height:1.3}
+.section-white .zone-chips li{background:var(--white)}
+.zone-chips li i{font-style:normal;font-weight:500;font-size:var(--fs-2);color:var(--text-soft);white-space:nowrap}
+.zone-chips li.is-obl{background:var(--white);box-shadow:inset 0 0 0 1.5px var(--yellow)}
+.zones-note{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:var(--fs-2);color:var(--text-soft)}
+.zones-note::before{content:"";width:22px;height:14px;border-radius:var(--radius-pill);box-shadow:inset 0 0 0 1.5px var(--yellow);background:var(--white);flex-shrink:0}
+@media(max-width:900px){.zones{grid-template-columns:1fr;gap:24px}.zones-map{width:100%;max-width:280px;margin:0 auto}}
+@media(max-width:640px){.zone{padding:16px}.zone-chips li{font-size:14px;padding:5px 11px}}
+
+/* Скала на количествата: къде е прагът за всеки клас и откъде идваме
+   на обекта. Мащабът е линеен до 2,5 т. */
+.qscale{position:relative;margin:var(--space-6) 0 0;padding:50px 0 58px;max-width:980px}
+.qscale-track{position:relative;height:14px;border-radius:var(--radius-pill);background:linear-gradient(90deg,#dbe7de,#a9c2b1);overflow:hidden}
+.qscale-track::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8%;background:repeating-linear-gradient(135deg,var(--line-2) 0 4px,var(--white) 4px 8px)}
+.qscale-track::after{content:"";position:absolute;left:80%;right:0;top:0;bottom:0;background:var(--yellow)}
+.qmark{position:absolute;left:var(--x);top:0;bottom:0;width:0}
+.qmark::before{content:"";position:absolute;left:-9px;top:48px;width:18px;height:18px;border-radius:50%;background:var(--white);border:3px solid var(--green);box-sizing:border-box}
+.qmark--go::before{border-color:var(--gold-ink)}
+.qmark > span{position:absolute;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;white-space:nowrap;line-height:1.25;text-align:center}
+.qmark--up > span{bottom:calc(100% - 42px)}
+.qmark--down > span{top:72px}
+.qmark--l > span{transform:translateX(-22%);align-items:flex-start;text-align:left}
+.qmark b{font-family:var(--font-cond);font-size:var(--fs-6);font-weight:600;color:var(--ink);letter-spacing:-.01em}
+.qmark--go b{color:var(--gold-ink)}
+.qmark small{font-size:var(--fs-2);color:var(--text-soft)}
+.qscale-legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:2px;font-size:var(--fs-2);color:var(--text-soft)}
+.qscale-legend span{display:inline-flex;align-items:center;gap:8px}
+.qscale-legend span::before{content:"";width:22px;height:10px;border-radius:var(--radius-pill);flex-shrink:0}
+.qscale-legend .qk-no::before{background:repeating-linear-gradient(135deg,var(--line-2) 0 4px,var(--white) 4px 8px);box-shadow:inset 0 0 0 1px var(--line-2)}
+.qscale-legend .qk-go::before{background:var(--yellow)}
+@media(max-width:640px){.qscale{padding:48px 0 60px}.qmark{left:var(--xs,var(--x))}.qscale-track::before{width:6%}.qmark b{font-size:16px}.qmark small{font-size:12.5px}}
+
+/* Лента със снимки и надписи. На телефон се плъзга с пръст, както
+   обиколката на площадката. */
+.photo-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:var(--space-6);list-style:none;padding:0}
+.photo-strip figure{margin:0;height:100%;display:flex;flex-direction:column;background:var(--cream);border-radius:20px;overflow:hidden}
+.section-cream .photo-strip figure{background:var(--white);box-shadow:inset 0 0 0 1px var(--line)}
+.photo-strip picture{display:block;aspect-ratio:3/2;overflow:hidden;background:var(--mint-100)}
+.photo-strip img{width:100%;height:100%;object-fit:cover;transition:transform var(--dur-slow) var(--ease)}
+.photo-strip figure:hover img{transform:scale(1.04)}
+.photo-strip figcaption{padding:14px 16px 18px;font-size:var(--fs-3);color:var(--text-soft);line-height:1.5}
+.photo-strip figcaption b{display:block;font-family:var(--font-cond);font-size:var(--fs-6);font-weight:600;color:var(--ink);letter-spacing:-.01em;margin-bottom:4px}
+@media(max-width:1024px){.photo-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){
+  .photo-strip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;margin:var(--space-5) calc(-1 * var(--gutter)) 0;padding:0 var(--gutter) 4px;scroll-padding-left:var(--gutter)}
+  .photo-strip::-webkit-scrollbar{display:none}
+  .photo-strip li{flex:0 0 80%;scroll-snap-align:start}
+}
+@media(prefers-reduced-motion:reduce){.photo-strip img{transition:none}.photo-strip figure:hover img{transform:none}}
+
+/* Списък и снимка един до друг („Какво влиза в …“ на страниците за класове) */
+.grid-2.split-photo{align-items:center;gap:40px;margin-top:var(--space-4)}
+.split-photo .buy-grid{margin-top:0}
+@media(max-width:900px){.grid-2.split-photo{gap:24px}}
+.zones-cap{margin-top:12px;text-align:center;font-size:var(--fs-2);color:var(--text-soft);line-height:1.45}
