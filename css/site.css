@@ -879,7 +879,7 @@ html,body{overflow-x:clip}
 .quick-contact .qc-note{font-size:15px;color:var(--text-soft);line-height:var(--lh-normal);flex:1 1 240px}
 /* Лента за годишен отпуск — показва се само от скрипта, в зададените дни.
    Датите са в js/main.js; след последния ден лентата изчезва сама. */
-.vacation-bar{display:none;background:var(--yellow-soft);color:var(--ink);padding:11px var(--gutter);font-size:var(--fs-3);font-weight:500;line-height:1.5;text-align:center;border-bottom:1px solid rgba(138,90,0,.15)}
+.vacation-bar{display:none;background:var(--yellow-soft);color:var(--ink);padding:11px var(--gutter);font-size:var(--fs-3);font-weight:500;line-height:1.5;text-align:center;text-wrap:balance;border-bottom:1px solid rgba(138,90,0,.15)}
 .vacation-bar.on{display:block}
 .vacation-bar b{font-weight:700}
 .vacation-bar a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;font-weight:700;white-space:nowrap}
