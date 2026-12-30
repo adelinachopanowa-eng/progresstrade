@@ -5,8 +5,9 @@
 
 Датите се въвеждаха на ръка и спряха да отговарят на файловете — Google
 ползва lastmod, за да реши кога да преобходи страницата, така че остарели
-дати я бавят. Тук датата идва от последния commit по съответния файл; ако
-файлът има непубликувани промени в работната директория, се взима днешната.
+дати я бавят. Тук датата идва от последния commit, който променя самата
+страница; ако файлът има непубликувани промени в работната директория, се
+взима днешната. Подновената версия на CSS/JS (?v=…) не се брои за промяна.
 
 Редът, priority и changefreq се пазят непокътнати — те са редакторско
 решение и не се пипат.
@@ -32,47 +33,55 @@ def path_for(loc):
 STAMP = re.compile(r"\?v=[0-9A-Za-z._-]{1,32}")
 
 
-def only_asset_stamp(rel):
-    """Вярно, ако единствената разлика по файла е версията на CSS/JS.
+def git(*args):
+    return subprocess.run(
+        ["git", *args], cwd=ROOT, capture_output=True, text=True
+    ).stdout
+
+
+def only_stamp(diff):
+    """Вярно, ако единствената разлика е версията на CSS/JS.
 
     build/stamp-assets.py пипа всяка страница, щом стилът се промени. Това
     не е промяна по съдържанието и не бива да вдига lastmod — иначе датите
     пак спират да означават нещо, само че в другата посока.
     """
-    diff = subprocess.run(
-        ["git", "diff", "--unified=0", "--", rel], cwd=ROOT,
-        capture_output=True, text=True,
-    ).stdout
-    changed = [
-        l[1:] for l in diff.splitlines()
-        if l[:1] in "+-" and not l.startswith(("+++", "---"))
-    ]
-    if not changed:
-        return False
-    return len({STAMP.sub("", l) for l in changed}) == len(changed) // 2
+    removed, added, in_hunk = [], [], False
+    for line in diff.splitlines():
+        if line.startswith("@@"):
+            in_hunk = True
+        elif line.startswith("diff --git"):
+            in_hunk = False
+        elif in_hunk and line[:1] == "-":
+            removed.append(STAMP.sub("", line[1:]))
+        elif in_hunk and line[:1] == "+":
+            added.append(STAMP.sub("", line[1:]))
+    return bool(removed) and removed == added
 
 
 def dirty_files():
-    out = subprocess.run(
-        ["git", "status", "--porcelain"], cwd=ROOT, capture_output=True, text=True
-    ).stdout
     dirty = set()
-    for line in out.splitlines():
+    for line in git("status", "--porcelain").splitlines():
         if not line.strip():
             continue
         status, rel = line[:2], line[3:].strip()
-        if status != "??" and only_asset_stamp(rel):
+        if status != "??" and only_stamp(git("diff", "--unified=0", "--", rel)):
             continue
         dirty.add(rel)
     return dirty
 
 
 def last_commit(rel):
-    out = subprocess.run(
-        ["git", "log", "-1", "--format=%ad", "--date=short", "--", rel],
-        cwd=ROOT, capture_output=True, text=True,
-    ).stdout.strip()
-    return out or None
+    """Датата на последния commit, който променя самата страница.
+
+    Commit-ите, в които е сменена само версията на CSS/JS, се прескачат.
+    """
+    log = git("log", "--format=%x00%ad", "--date=short", "--unified=0", "-p", "--", rel)
+    for entry in log.split("\0")[1:]:
+        day, _, diff = entry.partition("\n")
+        if diff.strip() and not only_stamp(diff):
+            return day.strip()
+    return None
 
 
 def main():

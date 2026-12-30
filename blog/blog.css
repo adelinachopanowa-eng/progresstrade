@@ -42,6 +42,10 @@ img{height:auto}
 .cta p{color:var(--text-white-soft);margin-bottom:22px;font-size:var(--fs-4)}
 .cta .btn-outline-white{margin-top:0}
 .cta a:focus-visible{outline-color:var(--yellow)}
+.cta a:not(.btn){color:var(--yellow);text-decoration-color:rgba(255,255,255,.4)}
+.cta a:not(.btn):hover{color:var(--white)}
+.cta .btn{text-decoration:none}
+.cta .btn-primary{color:var(--ink)}
 
 /* Светла заглавна лента за статиите */
 .article-top{background:var(--cream);padding:24px 0 48px}
