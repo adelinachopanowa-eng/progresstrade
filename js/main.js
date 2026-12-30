@@ -333,8 +333,8 @@ sections.forEach(s => observer.observe(s));
    HTML, тоест ако скриптът не се изпълни, тя просто не се показва, вместо
    да лъже. */
 (function () {
-  var OTPUSK_OT = '';                 // първи ден включително, напр. '2027-08-30'
-  var OTPUSK_DO = '';                 // последен ден включително; празно = изключено
+  var OTPUSK_OT = '2026-12-30';                 // първи ден включително, напр. '2027-08-30'
+  var OTPUSK_DO = '2027-01-03';                 // последен ден включително; празно = изключено
 
   var d;
   try {
@@ -358,13 +358,20 @@ sections.forEach(s => observer.observe(s));
     return NA_ANGLIYSKI ? (+ch[2]) + ' ' + MONTHS[m] : (+ch[2]) + ' ' + MESECI[m];
   }
 
+  function parviRaboten(isoData) {     // първият делничен ден след отпуската
+    var ch = isoData.split('-');
+    var x = new Date(+ch[0], ch[1] - 1, +ch[2] + 1);
+    while (x.getDay() === 0 || x.getDay() === 6) x.setDate(x.getDate() + 1);
+    return iso(x);
+  }
+
   if (vOtpusk) {
     var bar = document.querySelector('[data-vacation]');
     if (bar) {
       var zagl = bar.querySelector('b');
       if (zagl) zagl.textContent = NA_ANGLIYSKI
-        ? 'Annual leave: ' + slovom(OTPUSK_OT) + ' – ' + slovom(OTPUSK_DO) + '.'
-        : 'Годишен отпуск: ' + slovom(OTPUSK_OT) + ' – ' + slovom(OTPUSK_DO) + '.';
+        ? 'We are closed until ' + slovom(OTPUSK_DO) + ' inclusive and reopen on ' + slovom(parviRaboten(OTPUSK_DO)) + '.'
+        : 'В отпуск сме до ' + slovom(OTPUSK_DO) + ' включително. Отново работим от ' + slovom(parviRaboten(OTPUSK_DO)) + '.';
       bar.classList.add('on');
     }
   }
@@ -378,9 +385,9 @@ sections.forEach(s => observer.observe(s));
       notes.forEach(function (n) {
         var t = n.querySelector('span') || n;
         t.textContent = NA_ANGLIYSKI
-          ? 'We are on annual leave until ' + slovom(OTPUSK_DO) + '. Send a request or ' +
+          ? 'We are closed until ' + slovom(OTPUSK_DO) + ' inclusive. Send a request or ' +
             'message us on Viber — we reply as soon as we are back.'
-          : 'В годишен отпуск сме до ' + slovom(OTPUSK_DO) + '. Оставете ' +
+          : 'В отпуск сме до ' + slovom(OTPUSK_DO) + ' включително. Оставете ' +
             'заявка или пишете на Viber — отговаряме веднага след това.';
       });
     }
