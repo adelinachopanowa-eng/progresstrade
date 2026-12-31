@@ -7,7 +7,8 @@
 ползва lastmod, за да реши кога да преобходи страницата, така че остарели
 дати я бавят. Тук датата идва от последния commit, който променя самата
 страница; ако файлът има непубликувани промени в работната директория, се
-взима днешната. Подновената версия на CSS/JS (?v=…) не се брои за промяна.
+взима днешната. Общите хедър и футър и версиите на CSS/JS (?v=…) не се броят
+за промяна.
 
 Редът, priority и changefreq се пазят непокътнати — те са редакторско
 решение и не се пипат.
@@ -31,6 +32,9 @@ def path_for(loc):
 
 
 STAMP = re.compile(r"\?v=[0-9A-Za-z._-]{1,32}")
+COMMON = re.compile(
+    r'<header>.*?</header>|<footer class="footer">.*?</html>', re.S
+)
 
 
 def git(*args):
@@ -39,24 +43,14 @@ def git(*args):
     ).stdout
 
 
-def only_stamp(diff):
-    """Вярно, ако единствената разлика е версията на CSS/JS.
+def gist(html):
+    """Самата страница: без общите хедър и футър и без версиите на CSS/JS.
 
-    build/stamp-assets.py пипа всяка страница, щом стилът се промени. Това
-    не е промяна по съдържанието и не бива да вдига lastmod — иначе датите
-    пак спират да означават нещо, само че в другата посока.
+    Промяна в партиалите или в стила пипа всички страници наведнъж. Това не
+    е промяна по съдържанието и не бива да вдига lastmod — иначе датите
+    спират да означават нещо.
     """
-    removed, added, in_hunk = [], [], False
-    for line in diff.splitlines():
-        if line.startswith("@@"):
-            in_hunk = True
-        elif line.startswith("diff --git"):
-            in_hunk = False
-        elif in_hunk and line[:1] == "-":
-            removed.append(STAMP.sub("", line[1:]))
-        elif in_hunk and line[:1] == "+":
-            added.append(STAMP.sub("", line[1:]))
-    return bool(removed) and removed == added
+    return STAMP.sub("", COMMON.sub("", html))
 
 
 def dirty_files():
@@ -65,22 +59,22 @@ def dirty_files():
         if not line.strip():
             continue
         status, rel = line[:2], line[3:].strip()
-        if status != "??" and only_stamp(git("diff", "--unified=0", "--", rel)):
-            continue
+        if status != "??" and rel.endswith(".html"):
+            path = os.path.join(ROOT, rel)
+            now = open(path, encoding="utf-8").read() if os.path.exists(path) else ""
+            if gist(now) == gist(git("show", f"HEAD:{rel}")):
+                continue
         dirty.add(rel)
     return dirty
 
 
 def last_commit(rel):
-    """Датата на последния commit, който променя самата страница.
-
-    Commit-ите, в които е сменена само версията на CSS/JS, се прескачат.
-    """
-    log = git("log", "--format=%x00%ad", "--date=short", "--unified=0", "-p", "--", rel)
-    for entry in log.split("\0")[1:]:
-        day, _, diff = entry.partition("\n")
-        if diff.strip() and not only_stamp(diff):
-            return day.strip()
+    """Датата на последния commit, който променя самата страница."""
+    log = git("log", "--format=%H %ad", "--date=short", "--", rel)
+    for entry in log.splitlines():
+        sha, day = entry.split()
+        if gist(git("show", f"{sha}:{rel}")) != gist(git("show", f"{sha}^:{rel}")):
+            return day
     return None
 
 

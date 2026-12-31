@@ -89,7 +89,7 @@ sections.forEach(s => observer.observe(s));
 (function () {
   if (!('IntersectionObserver' in window)) return;
   document.documentElement.classList.add('js-reveal');
-  var sel = '.section-label,.section-label-dark,.section-title,.section-title-dark,.section-body,.section-body-dark,.service-card,.advantage,.step-card,.price-card,.client-logo,.faq-item,.feature-img,.about-img,.checklist,.prices-disclaimer';
+  var sel = '.section-label,.section-label-dark,.section-title,.section-title-dark,.section-body,.section-body-dark,.service-card,.step-card,.price-card,.faq-item,.feature-img,.checklist,.prices-disclaimer';
   var io = new IntersectionObserver(function (entries) {
     entries.forEach(function (e) {
       if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
@@ -395,7 +395,7 @@ sections.forEach(s => observer.observe(s));
   }
 })();
 
-/* ── Видео в „Как приемаме материал“ ──
+/* ── Видео в „Как протича сделката“ на началната ──
    На страницата стои само корицата. Плейърът на YouTube (около 1 MB) се
    вдига при натискане, от youtube-nocookie, и тръгва веднага. */
 document.addEventListener('click', function (e) {
