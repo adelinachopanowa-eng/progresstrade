@@ -5,8 +5,10 @@
 
 Датите се въвеждаха на ръка и спряха да отговарят на файловете — Google
 ползва lastmod, за да реши кога да преобходи страницата, така че остарели
-дати я бавят. Тук датата идва от последния commit по съответния файл; ако
-файлът има непубликувани промени в работната директория, се взима днешната.
+дати я бавят. Тук датата идва от последния commit, който променя самата
+страница; ако файлът има непубликувани промени в работната директория, се
+взима днешната. Общите хедър и футър и версиите на CSS/JS (?v=…) не се броят
+за промяна.
 
 Редът, priority и changefreq се пазят непокътнати — те са редакторско
 решение и не се пипат.
@@ -30,49 +32,50 @@ def path_for(loc):
 
 
 STAMP = re.compile(r"\?v=[0-9A-Za-z._-]{1,32}")
+COMMON = re.compile(
+    r'<header>.*?</header>|<footer class="footer">.*?</html>', re.S
+)
 
 
-def only_asset_stamp(rel):
-    """Вярно, ако единствената разлика по файла е версията на CSS/JS.
-
-    build/stamp-assets.py пипа всяка страница, щом стилът се промени. Това
-    не е промяна по съдържанието и не бива да вдига lastmod — иначе датите
-    пак спират да означават нещо, само че в другата посока.
-    """
-    diff = subprocess.run(
-        ["git", "diff", "--unified=0", "--", rel], cwd=ROOT,
-        capture_output=True, text=True,
+def git(*args):
+    return subprocess.run(
+        ["git", *args], cwd=ROOT, capture_output=True, text=True
     ).stdout
-    changed = [
-        l[1:] for l in diff.splitlines()
-        if l[:1] in "+-" and not l.startswith(("+++", "---"))
-    ]
-    if not changed:
-        return False
-    return len({STAMP.sub("", l) for l in changed}) == len(changed) // 2
+
+
+def gist(html):
+    """Самата страница: без общите хедър и футър и без версиите на CSS/JS.
+
+    Промяна в партиалите или в стила пипа всички страници наведнъж. Това не
+    е промяна по съдържанието и не бива да вдига lastmod — иначе датите
+    спират да означават нещо.
+    """
+    return STAMP.sub("", COMMON.sub("", html))
 
 
 def dirty_files():
-    out = subprocess.run(
-        ["git", "status", "--porcelain"], cwd=ROOT, capture_output=True, text=True
-    ).stdout
     dirty = set()
-    for line in out.splitlines():
+    for line in git("status", "--porcelain").splitlines():
         if not line.strip():
             continue
         status, rel = line[:2], line[3:].strip()
-        if status != "??" and only_asset_stamp(rel):
-            continue
+        if status != "??" and rel.endswith(".html"):
+            path = os.path.join(ROOT, rel)
+            now = open(path, encoding="utf-8").read() if os.path.exists(path) else ""
+            if gist(now) == gist(git("show", f"HEAD:{rel}")):
+                continue
         dirty.add(rel)
     return dirty
 
 
 def last_commit(rel):
-    out = subprocess.run(
-        ["git", "log", "-1", "--format=%ad", "--date=short", "--", rel],
-        cwd=ROOT, capture_output=True, text=True,
-    ).stdout.strip()
-    return out or None
+    """Датата на последния commit, който променя самата страница."""
+    log = git("log", "--format=%H %ad", "--date=short", "--", rel)
+    for entry in log.splitlines():
+        sha, day = entry.split()
+        if gist(git("show", f"{sha}:{rel}")) != gist(git("show", f"{sha}^:{rel}")):
+            return day
+    return None
 
 
 def main():

@@ -85,24 +85,6 @@ const observer = new IntersectionObserver((entries) => {
 }, { rootMargin: '-50% 0px -50% 0px' });
 sections.forEach(s => observer.observe(s));
 
-/* Премиум: фино изплуване на елементите при скрол */
-(function () {
-  if (!('IntersectionObserver' in window)) return;
-  document.documentElement.classList.add('js-reveal');
-  var sel = '.section-label,.section-label-dark,.section-title,.section-title-dark,.section-body,.section-body-dark,.service-card,.advantage,.step-card,.price-card,.client-logo,.faq-item,.feature-img,.about-img,.checklist,.prices-disclaimer';
-  var io = new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) {
-      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-    });
-  }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
-  [].forEach.call(document.querySelectorAll(sel), function (el) {
-    el.classList.add('reveal');
-    var idx = [].indexOf.call(el.parentElement.children, el);
-    el.style.transitionDelay = (Math.min(idx, 6) * 60) + 'ms';
-    io.observe(el);
-  });
-})();
-
 /* Премиум: свиване/елевация на навигацията при скрол */
 (function () {
   var nav = document.querySelector('.nav');
@@ -395,7 +377,7 @@ sections.forEach(s => observer.observe(s));
   }
 })();
 
-/* ── Видео в „Как приемаме материал“ ──
+/* ── Видео в „Как протича сделката“ на началната ──
    На страницата стои само корицата. Плейърът на YouTube (около 1 MB) се
    вдига при натискане, от youtube-nocookie, и тръгва веднага. */
 document.addEventListener('click', function (e) {
@@ -413,15 +395,13 @@ document.addEventListener('click', function (e) {
   (window.dataLayer = window.dataLayer || []).push({ event: 'video_play', video: a.getAttribute('data-yt') });
 });
 
-/* „Нашата площадка и техника“: обиколка на площадката (/za-nas/).
-   Сменя спирките на 6 секунди; спира при посочване, при фокус и когато
-   обиколката не се вижда. На телефон се плъзга с пръст. */
+/* „Нашата площадка и техника“: снимките от площадката (/za-nas/ и /en/about/).
+   Сменя ги само посетителят: с малките снимки, със стрелките, с клавишите
+   или с пръст. На телефон се плъзгат настрани и скриптът не се включва. */
 (function () {
   var root = document.querySelector('[data-tour]');
   if (!root) return;
-  /* На телефон обиколката е лента за плъзгане само със CSS. Скриптът я поема
-     едва когато екранът е по-широк от 640 px (и при завъртане на телефона). */
-  var narrow = window.matchMedia ? window.matchMedia('(max-width:640px)') : null;
+  var narrow = window.matchMedia && window.matchMedia('(max-width:640px)');
   if (narrow && narrow.matches) {
     var later = function () { if (!narrow.matches) { off(); init(); } };
     var off = function () { if (narrow.removeEventListener) narrow.removeEventListener('change', later); else if (narrow.removeListener) narrow.removeListener(later); };
@@ -430,73 +410,246 @@ document.addEventListener('click', function (e) {
   }
   init();
   function init() {
-  var slides = root.querySelectorAll('.tour-slide');
-  var tabs = root.querySelectorAll('.tour-tab');
-  var count = root.querySelector('.tour-count b');
-  var list = root.querySelector('.tour-list');
-  var n = slides.length, cur = 0, timer = null, MS = 6000;
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var visible = false, hover = false;
-  root.style.setProperty('--tour-ms', MS + 'ms');
-  root.classList.add('is-ready');
+    var slides = root.querySelectorAll('.tour-slide');
+    var tabs = root.querySelectorAll('.tour-tab');
+    var count = root.querySelector('.tour-count b');
+    var n = slides.length, cur = 0;
+    root.classList.add('is-ready');
 
-  function show(i, fromUser) {
-    cur = (i + n) % n;
-    for (var k = 0; k < n; k++) {
-      var on = k === cur;
-      slides[k].classList.toggle('is-active', on);
-      tabs[k].classList.toggle('is-active', on);
-      tabs[k].setAttribute('aria-selected', on ? 'true' : 'false');
-      tabs[k].tabIndex = on ? 0 : -1;
-      if (on) { var img = slides[k].querySelector('img'); if (img) img.loading = 'eager'; }
+    function show(i) {
+      cur = (i + n) % n;
+      for (var k = 0; k < n; k++) {
+        var on = k === cur;
+        slides[k].classList.toggle('is-active', on);
+        tabs[k].classList.toggle('is-active', on);
+        tabs[k].setAttribute('aria-selected', on ? 'true' : 'false');
+        tabs[k].tabIndex = on ? 0 : -1;
+        if (on) { var img = slides[k].querySelector('img'); if (img) img.loading = 'eager'; }
+      }
+      if (count) count.textContent = cur + 1;
     }
-    var nx = slides[(cur + 1) % n].querySelector('img'); if (nx) nx.loading = 'eager';
-    if (count) count.textContent = (cur < 9 ? '0' : '') + (cur + 1);
-    /* лентата за напредък тръгва отначало */
-    var bar = tabs[cur].querySelector('.tour-bar');
-    if (bar) { bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = ''; }
-    if (list && list.scrollWidth > list.clientWidth) {
-      var li = tabs[cur].parentNode;
-      list.scrollTo({ left: li.offsetLeft - list.offsetLeft, behavior: fromUser ? 'smooth' : 'auto' });
-    }
-    restart();
-  }
-  function stop() { clearTimeout(timer); timer = null; }
-  function restart() {
-    stop();
-    var run = visible && !hover && !reduce;
-    root.classList.toggle('is-paused', !run);
-    if (run) timer = setTimeout(function () { show(cur + 1); }, MS);
-  }
 
-  [].forEach.call(tabs, function (t, i) {
-    t.addEventListener('click', function () { show(i, true); });
-    t.addEventListener('keydown', function (e) {
-      var d = (e.key === 'ArrowRight' || e.key === 'ArrowDown') ? 1 : (e.key === 'ArrowLeft' || e.key === 'ArrowUp') ? -1 : 0;
-      if (d) { e.preventDefault(); show(cur + d, true); tabs[cur].focus(); }
+    [].forEach.call(tabs, function (t, i) {
+      t.addEventListener('click', function () { show(i); });
+      t.addEventListener('keydown', function (e) {
+        var d = (e.key === 'ArrowRight' || e.key === 'ArrowDown') ? 1 : (e.key === 'ArrowLeft' || e.key === 'ArrowUp') ? -1 : 0;
+        if (d) { e.preventDefault(); show(cur + d); tabs[cur].focus(); }
+      });
     });
-  });
-  [].forEach.call(root.querySelectorAll('.tour-arrow'), function (b) {
-    b.addEventListener('click', function () { show(cur + (+b.getAttribute('data-dir')), true); });
-  });
-  root.addEventListener('mouseenter', function () { hover = true; restart(); });
-  root.addEventListener('mouseleave', function () { hover = false; restart(); });
-  root.addEventListener('focusin', function () { hover = true; restart(); });
-  root.addEventListener('focusout', function () { hover = false; restart(); });
+    [].forEach.call(root.querySelectorAll('.tour-arrow'), function (b) {
+      b.addEventListener('click', function () { show(cur + (+b.getAttribute('data-dir'))); });
+    });
 
-  /* плъзгане с пръст по сцената */
-  var stage = root.querySelector('.tour-stage'), x0 = null, y0 = null;
-  stage.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
-  stage.addEventListener('touchend', function (e) {
-    if (x0 === null) return;
-    var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
-    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) show(cur + (dx < 0 ? 1 : -1), true);
-    x0 = null;
-  }, { passive: true });
-
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(function (es) { visible = es[0].isIntersecting; restart(); }, { threshold: 0.35 }).observe(root);
-  } else { visible = true; }
-  show(0);
+    /* плъзгане с пръст по снимката */
+    var stage = root.querySelector('.tour-stage'), x0 = null, y0 = null;
+    stage.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    stage.addEventListener('touchend', function (e) {
+      if (x0 === null) return;
+      var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) show(cur + (dx < 0 ? 1 : -1));
+      x0 = null;
+    }, { passive: true });
+    show(0);
   }
+})();
+
+/* ── Претеглянето (/za-nas/ и /en/about/) ──
+   Тръгва само, щом се покаже на екрана, и се повтаря при всяко връщане към него:
+   камионът се тегли пълен, излиза, връща се празен и остава разликата. Цялата
+   картина се смята от изминалото време, затова числата, линиите и колелата
+   вървят заедно. Без скрипт и при спряно движение се вижда готовият резултат. */
+(function () {
+  var k = document.querySelector('[data-kantar]');
+  if (!k || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  var svg = k.querySelector('svg'), kam = svg.querySelector('.t-kamion'), tovar = svg.querySelector('.t-tovar');
+  var kol = [].map.call(svg.querySelectorAll('.t-kol'), function (g) {
+    var c = g.firstElementChild;
+    return [g, ' ' + c.getAttribute('cx') + ' ' + c.getAttribute('cy') + ')'];
+  });
+  /* кога тръгва и кога спира всяко число, в секунди */
+  var red = [].map.call(k.querySelectorAll('[data-kg]'), function (b, i) {
+    return { b: b, p: b.closest('p'), kg: +b.getAttribute('data-kg'), ot: [0.3, 4.7, 5.5][i], za: [0.9, 0.6, 0.9][i] };
+  });
+  var IZLIZA = 1.8, OBRATNO = 3.3, SPIRA = 4.8, KRAI = 6.4, KOLELO = 25;
+  var put = 0, nachalo = 0, kadar = 0, gotov = true;
+  function dyal(t, ot, za) { return Math.min(1, Math.max(0, (t - ot) / za)); }
+  function pishi(n) { return String(n).replace(/\B(?=(\d{3})+$)/g, NA_ANGLIYSKI ? ',' : '\u00a0') + (NA_ANGLIYSKI ? '\u00a0kg' : '\u00a0кг'); }
+  function risuvai(t) {
+    var x = t < OBRATNO ? put * Math.pow(dyal(t, IZLIZA, OBRATNO - IZLIZA), 2)
+                        : -put * Math.pow(1 - dyal(t, OBRATNO, SPIRA - OBRATNO), 2);
+    kam.setAttribute('transform', 'translate(' + x.toFixed(1) + ' 0)');
+    kol.forEach(function (g) { g[0].setAttribute('transform', 'rotate(' + (x / KOLELO * 57.2958 % 360).toFixed(1) + g[1]); });
+    tovar.style.display = t < OBRATNO ? '' : 'none';
+    red.forEach(function (r) {
+      var u = dyal(t, r.ot, r.za), e = 1 - Math.pow(1 - u, 3);
+      r.b.textContent = pishi(u < 1 ? Math.round(r.kg * e / 20) * 20 : r.kg);
+      r.p.style.setProperty('--d', e.toFixed(3));
+      r.p.style.opacity = Math.min(1, u * 6);
+    });
+  }
+  function varvi(sega) {
+    var t = (sega - nachalo) / 1000;
+    risuvai(t);
+    kadar = t < KRAI ? requestAnimationFrame(varvi) : 0;
+  }
+  risuvai(0);
+  new IntersectionObserver(function (es) {
+    var e = es[es.length - 1];
+    if (!e.isIntersecting) {
+      cancelAnimationFrame(kadar);
+      risuvai(0);
+      gotov = true;
+    } else if (gotov && (e.intersectionRatio >= 0.7 || e.intersectionRect.height > innerHeight * 0.6)) {
+      var r = svg.getBoundingClientRect(), v = svg.viewBox.baseVal;
+      put = r.width / Math.max(r.width / v.width, r.height / v.height) / 2 + 340;
+      gotov = false;
+      nachalo = performance.now();
+      kadar = requestAnimationFrame(varvi);
+    }
+  }, { threshold: [0, 0.3, 0.5, 0.7] }).observe(k);
+})();
+
+/* ── Шублерът на страницата за желязо ──
+   Плъзгачът, хапчетата и самата рисунка сменят дебелината (--mm), а класът
+   се определя от нея. Без скрипт рисунката показва 8 мм и текстът е същият. */
+(function () {
+  var r = document.querySelector('[data-shb]');
+  if (!r) return;
+  var inp = r.querySelector('input'), ch = r.querySelector('[data-shb-chislo]'), svg = r.querySelector('.sh');
+  var li = r.querySelectorAll('.shb-kl li'), but = r.querySelectorAll('.shb-b');
+  var ime = { bonus: 'клас бонус', platno: 'плътно желязо', tanko: 'тънко желязо', mezhdu: 'класът се определя при огледа' };
+  function mm(v) { return String(v).replace('.', ',') + ' мм'; }
+  function set(v, skok) {
+    v = Math.min(12, Math.max(0.5, Math.round(v * 2) / 2));
+    var kl = v > 6 ? 'bonus' : v > 4 ? 'platno' : v < 3 ? 'tanko' : 'mezhdu';
+    r.classList.toggle('skok', !!skok);
+    r.style.setProperty('--mm', v);
+    r.setAttribute('data-kl', kl);
+    ch.textContent = mm(v);
+    inp.value = v;
+    inp.setAttribute('aria-valuetext', mm(v) + ', ' + ime[kl]);
+    [].forEach.call(li, function (x) { x.classList.toggle('is-on', x.getAttribute('data-kl') === kl); });
+    [].forEach.call(but, function (b) { b.setAttribute('aria-pressed', b.parentNode.getAttribute('data-kl') === kl ? 'true' : 'false'); });
+  }
+  inp.parentNode.hidden = false;
+  inp.addEventListener('input', function () { set(+inp.value); });
+  [].forEach.call(but, function (b) { b.addEventListener('click', function () { set(+b.getAttribute('data-mm'), true); }); });
+  /* челюстта се дърпа и направо от рисунката */
+  var x0 = null, v0 = 0;
+  svg.addEventListener('pointerdown', function (e) { x0 = e.clientX; v0 = +inp.value; if (svg.setPointerCapture) svg.setPointerCapture(e.pointerId); });
+  svg.addEventListener('pointermove', function (e) { if (x0 !== null) set(v0 + (e.clientX - x0) / svg.getBoundingClientRect().width * 732 / 14); });
+  ['pointerup', 'pointercancel'].forEach(function (n) { svg.addEventListener(n, function () { x0 = null; }); });
+})();
+
+/* ── Кабелите: колко метал излиза от вашето количество ──
+   Дяловете са в самата страница; скриптът само ги умножава по килограмите. */
+(function () {
+  var r = document.querySelector('[data-kabeli]');
+  if (!r) return;
+  var inp = r.querySelector('input'), out = r.querySelector('output');
+  var b = document.querySelectorAll('[data-kab]'), ot = document.querySelectorAll('[data-kab-ot]');
+  function br(n) { return String(n).replace(/(\d)(?=(\d{3})+$)/g, n > 9999 ? '$1\u00a0' : '$1'); }
+  function smetni() {
+    var q = +inp.value, t = br(q) + ' кг';
+    out.textContent = t; inp.setAttribute('aria-valuetext', t);
+    [].forEach.call(ot, function (x) { x.textContent = t; });
+    [].forEach.call(b, function (x) {
+      var d = x.getAttribute('data-kab').split('-');
+      x.textContent = br(Math.round(q * d[0] / 100)) + '–' + br(Math.round(q * d[1] / 100)) + ' кг';
+    });
+  }
+  r.hidden = false;
+  inp.addEventListener('input', smetni);
+})();
+
+/* ── Районите (/rayoni/): мерна лента от площадката до избрания квартал ──
+   Краят ѝ се мести от едно място на друго, вместо да изчезва и да се появява.
+   Без скрипт остават картата с точките и списъкът по километри. */
+(function () {
+  var r = document.querySelector('[data-rayoni]');
+  if (!r) return;
+  var D = [719, 455], W = 1400, H = 1014;
+  var nad = r.querySelector('.rr-nad'), lin = r.querySelector('.rr-lin'), et = r.querySelector('[data-et]');
+  var metro = r.querySelector('[data-metro]'), tochka = r.querySelector('[data-tochka]');
+  var tiho = window.matchMedia('(prefers-reduced-motion:reduce)').matches, sega = D.slice(), kadar;
+  function risuvai(x, y) {
+    var dx = x - D[0], dy = y - D[1], n = Math.hypot(dx, dy) || 1, k = 7 * W / nad.clientWidth;
+    var a = -dy / n * k, b = dx / n * k;
+    metro.setAttribute('d', 'M' + D + 'L' + [x, y] + 'M' + [x - a, y - b] + 'L' + [x + a, y + b]);
+    tochka.setAttribute('d', 'M' + [x, y] + 'h.1');
+    et.style.left = Math.max(8, Math.min(nad.clientWidth - et.offsetWidth - 8, x / W * nad.clientWidth - et.offsetWidth / 2)) + 'px';
+    et.style.top = y / H * nad.clientHeight + (dy < 0 ? -et.offsetHeight - 14 : 14) + 'px';
+    sega = [x, y];
+  }
+  function izmeri(i, vednaga) {
+    var li = i.closest('.rr-red'), kam = i.value.split(',').map(Number), ot = sega, t0 = performance.now();
+    et.hidden = false;
+    et.innerHTML = i.nextElementSibling.textContent + ' <b>около ' + li.firstElementChild.textContent.replace(' ', '\u00a0') + '</b>';
+    lin.style.setProperty('--h', li.offsetTop + parseFloat(getComputedStyle(li).paddingTop) + 'px');
+    lin.querySelectorAll('.rr-red').forEach(function (x) {
+      x.classList.toggle('do', x.offsetTop <= li.offsetTop);
+      x.classList.toggle('tuk', x === li);
+    });
+    cancelAnimationFrame(kadar);
+    if (tiho || vednaga) { risuvai(kam[0], kam[1]); return; }
+    (function stapka(t) {
+      var u = Math.max(0, Math.min(1, (t - t0) / 420)), e = 1 - Math.pow(1 - u, 3);
+      risuvai(ot[0] + (kam[0] - ot[0]) * e, ot[1] + (kam[1] - ot[1]) * e);
+      if (u < 1) kadar = requestAnimationFrame(stapka);
+    })(t0);
+  }
+  function izbran() { return r.querySelector('input:checked'); }
+  r.addEventListener('change', function (e) { izmeri(e.target); });
+  r.querySelectorAll('label').forEach(function (l) {
+    l.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') izmeri(l.firstElementChild); });
+  });
+  lin.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') izmeri(izbran()); });
+  window.addEventListener('resize', function () { izmeri(izbran(), true); });
+  if (!('IntersectionObserver' in window)) { izmeri(izbran(), true); return; }
+  new IntersectionObserver(function (es, o) {
+    if (es[0].isIntersecting) { o.disconnect(); izmeri(izbran()); }
+  }, { threshold: 0.3 }).observe(r.querySelector('.rr-karta'));
+})();
+
+/* ── Проверка на код (/izkupuvane-metal/kodove-otpadaci/) ──
+   Чете кодовете от таблиците на страницата, затова те остават единственият
+   източник. Без скрипт полето не се показва. */
+(function () {
+  var f = document.querySelector('[data-kod]');
+  if (!f) return;
+  var pole = f.querySelector('input'), otg = f.querySelector('.kod-otg');
+  var red = [].map.call(document.querySelectorAll('.code-table tr[id^="kod-"]'), function (tr) {
+    var k = tr.cells, nash = k[2].textContent.trim();
+    return { id: tr.id, kod: k[0].textContent.trim(), c: k[0].textContent.replace(/\D/g, ''), ime: k[1].textContent.trim(), nash: nash === '—' ? '' : nash, ot: k[3].textContent.trim() };
+  });
+  function el(t, txt, kam) { var e = document.createElement(t); if (txt) e.textContent = txt; if (kam) kam.appendChild(e); return e; }
+  function pokazhi() {
+    var c = pole.value.replace(/\D/g, '').slice(0, 6);
+    pole.value = c.replace(/(\d\d)(?=\d)/g, '$1 ');
+    otg.textContent = '';
+    if (c.length < 2) { el('span', 'Въведете цифрите от вашия работен лист.', otg); return; }
+    var n = red.filter(function (r) { return r.c.indexOf(c) === 0; });
+    if (!n.length) {
+      el('b', 'Този код не е в списъка.', otg);
+      var p = el('span', 'Обадете се на ', otg), a = el('a', '0877 77 55 77', p);
+      a.href = 'tel:+359877775577'; a.className = 'link-green';
+      p.appendChild(document.createTextNode(' и ще проверим до 1 работен ден.'));
+      return;
+    }
+    if (c.length < 6) {
+      var d = el('div', '', otg); d.className = 'kod-izb';
+      n.sort(function (a, b) { return a.c < b.c ? -1 : 1; }).forEach(function (r) {
+        var b = el('button', '', d); b.type = 'button'; el('b', r.kod, b);
+        b.appendChild(document.createTextNode(' ' + r.ime));
+        b.addEventListener('click', function () { pole.value = r.c; pokazhi(); pole.focus(); });
+      });
+      return;
+    }
+    el('b', 'Да, приемаме ' + n[0].kod + '.', otg);
+    el('span', n[0].ime + (n[0].nash && n[0].nash.toLowerCase() !== n[0].ime.toLowerCase() ? ' (' + n[0].nash + ')' : '') + '.', otg);
+    el('span', 'От кого приемаме: ' + n[0].ot + '.' + (n[0].kod.indexOf('*') > 0 ? ' Звездичката означава опасен отпадък по класификацията.' : ''), otg);
+  }
+  f.addEventListener('submit', function (e) { e.preventDefault(); });
+  pole.addEventListener('input', pokazhi);
+  f.hidden = false; pokazhi();
 })();
