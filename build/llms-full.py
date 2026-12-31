@@ -19,7 +19,7 @@ PAGES = ['', 'za-nas/', 'izkupuvane-metal/', 'kakvo-izkupuvame/', 'izkupuvane-zh
 
 # Копчета, рисунки и надписи по картата не са текст за четене.
 MAHNI = {'script', 'style', 'svg', 'picture', 'iframe', 'video', 'button', 'noscript'}
-KLASOVE = {'crumb', 'cta-band', 'tour-nav', 'tour-hint', 'karta-km', 'karta-osm', 'karta-dvor'}
+KLASOVE = {'crumb', 'cta-band', 'tour-nav', 'tour-hint', 'karta-osm', 'kk'}
 PRAZNI = {'img', 'br', 'hr', 'input', 'source', 'wbr', 'link', 'meta'}
 
 class Tekst(HTMLParser):
