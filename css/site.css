@@ -344,9 +344,6 @@ h1,h2,h3{overflow-wrap:break-word}
 .doc-row .ck-ne svg *{stroke:var(--red)}
 .link-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:var(--space-6)}
 
-/* ── Контакти ── */
-/* Картата е в рамка със същото заобляне като снимките */
-
 /* ── Призивна лента: тъмен заоблен панел със знака на марката ── */
 .cta-band{padding:var(--pad-md) 0;background:transparent}
 .cta-band .cta-inner{position:relative;overflow:hidden;width:calc(100% - 2 * var(--gutter));max-width:calc(var(--max-w) - 48px);min-height:360px;margin:0 auto;padding:56px clamp(24px,5vw,64px) 86px;border-radius:32px;background:linear-gradient(#d3dfd6,#d3dfd6) bottom/100% 34px no-repeat,#e8efe9;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:28px}
@@ -1185,74 +1182,99 @@ p > .link-cta,li > .link-cta{display:inline;min-height:0;text-decoration:underli
 .kota::before,.kota::after{content:"";flex:1;height:13px;background:linear-gradient(var(--kota),var(--kota)) center/100% 2.5px no-repeat,linear-gradient(var(--kota),var(--kota)) left/2.5px 100% no-repeat}
 .kota::after{background-position:center,right}
 
-/* ── Контакти: спокойни и подредени ──
-   Данните са в еднаква мрежа: етикет, стойност и едно пояснение. Няма бутони,
-   цветни етикети и схеми. Картата е наша, по данни на OpenStreetMap: показва
-   само къде сме, а докосването отваря Google Карти. */
-.kontakt > .container{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-7) var(--space-8);align-items:center}
-.kontakt h2{font-size:clamp(28px,3.3vw,44px);line-height:1.1;letter-spacing:-.03em;color:var(--ink)}
-.kontakt-uvod{max-width:560px;margin-top:16px;font-size:var(--fs-5);line-height:var(--lh-normal);color:var(--text);text-wrap:pretty}
-.kd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 32px;margin-top:36px}
-.kd dt{font-size:var(--fs-3);line-height:1.5;color:var(--text-soft)}
-.kd dd{margin-top:5px;font-size:var(--fs-3);line-height:1.5;color:var(--text)}
-.kd dt + dd{font-size:17px;font-weight:600;line-height:1.45;color:var(--ink)}
-.kd address{font-style:normal}
-.kd a{display:inline-block;color:var(--green);text-decoration:underline;text-decoration-color:var(--fern);text-decoration-thickness:1px;text-underline-offset:4px}
-.kd dt + dd a{color:var(--ink)}
-.kd a:hover{text-decoration-thickness:2px}
-.kk{position:relative;overflow:hidden;aspect-ratio:568/440;border-radius:var(--radius-card);background:#e8efe9}
-.kk > a{position:absolute;inset:0}
-.kk > a:focus-visible{outline:3px solid var(--green);outline-offset:-3px;border-radius:inherit}
-.kk-in{position:absolute;left:-21%;top:-11%;width:142%;aspect-ratio:1720/1114}
-.kk-in > img{display:block;width:100%;height:100%}
-.kk :is(i,b){position:absolute;font-size:14px;line-height:1.2;white-space:nowrap}
-.kk i{transform:translate(-50%,-50%);font-style:normal;color:#4d6257;text-shadow:0 0 3px #e8efe9,0 0 3px #e8efe9,0 0 6px #e8efe9}
-.kk b{padding-left:26px;font-family:var(--font-cond);font-size:16px;font-weight:600;letter-spacing:-.01em;transform:translateY(-50%);color:var(--ink);text-shadow:0 0 3px #e8efe9,0 0 3px #e8efe9,0 0 6px #e8efe9}
-.kk b img{position:absolute;left:-19px;top:50%;width:38px;height:38px;max-width:none;margin-top:-19px;border:3px solid var(--green);border-radius:50%;background:var(--green)}
+/* ── Контакти: картата е сцената, а данните са в бял картон върху нея ──
+   Картонът има две части: горе какво да направите (заглавие и два бутона),
+   долу къде и кога (адрес, работно време, имейл). Картата е наша, по данни на
+   OpenStreetMap. Площадката стои на (--x, --y), а --m е мащабът: 1 ед. = 1 px. */
+.ks{--x:calc(50% + 226px);--y:47%;--m:.8;--p:78px;position:relative;overflow:hidden;background:#edf2ec}
+.ks > .container{position:relative;z-index:1;display:grid;align-items:center;min-height:704px;padding-top:56px;padding-bottom:56px;pointer-events:none}
+.ks-karton{overflow:hidden;width:min(100%,510px);border-radius:28px;background:var(--white);box-shadow:0 2px 6px rgba(16,48,31,.05),0 30px 60px -24px rgba(16,48,31,.34);pointer-events:auto}
+.ks-gore{padding:36px 40px 34px}
+.ks-gore :is(h1,h2){font-size:clamp(32px,3.6vw,46px);line-height:1.08;letter-spacing:-.03em;color:var(--ink)}
+.ks-gore .crumb{margin-bottom:16px}
+.ks-gore > p{margin-top:14px;font-size:var(--fs-5);line-height:1.6;color:var(--text);text-wrap:pretty}
+.ks-act{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.ks-danni{display:grid;gap:20px;padding:28px 40px 32px;background:var(--cream)}
+.ks-danni > div{position:relative;min-height:46px;padding-left:62px}
+.ks-danni dt{font-size:14px;line-height:1.4;color:var(--text-soft)}
+.ks-danni dt svg{position:absolute;left:0;top:0;width:46px;height:46px;padding:13px;border-radius:50%;background:var(--white);color:var(--green);box-shadow:0 1px 2px rgba(16,48,31,.08),0 6px 14px -8px rgba(16,48,31,.3)}
+.ks-danni dd{margin-top:2px;font-size:17px;font-weight:600;line-height:1.45;color:var(--ink)}
+.ks-danni address{font-style:normal}
+.ks-danni a{color:inherit;text-decoration:underline;text-decoration-color:var(--fern);text-decoration-thickness:1px;text-underline-offset:4px}
+.ks-danni a:hover{text-decoration-thickness:2px}
+
+.ks-karta{position:absolute;inset:0;overflow:hidden}
+.ks-in{position:absolute;left:calc(var(--x) - 1290px*var(--m));top:calc(var(--y) - 470px*var(--m));width:calc(2340px*var(--m));aspect-ratio:2340/1040}
+.ks-in img,.ks-in svg{position:absolute;inset:0;width:100%;height:100%;max-width:none}
+.ks-in text{font-size:calc(12.5px/var(--m));font-weight:500;text-anchor:middle;dominant-baseline:central;fill:#4f6257;stroke:#fff;stroke-width:calc(4px/var(--m));stroke-linejoin:round;paint-order:stroke}
+.ks-in i{position:absolute;transform:translate(-50%,-50%);font-size:14px;font-style:normal;font-weight:500;line-height:1.2;white-space:nowrap;color:#41574b;text-shadow:0 0 3px #edf2ec,0 0 3px #edf2ec,0 0 5px #edf2ec}
+.ks-in .ks-m{font-weight:600;color:var(--ink)}
+.ks-in .ks-g{font-family:var(--font-cond);font-size:17px;font-weight:600;color:var(--ink)}
+.ks-znak{position:absolute;left:var(--x);top:var(--y);width:52px;height:52px;margin:-26px 0 0 -26px;padding:4px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px var(--white),0 10px 22px -6px rgba(16,48,31,.55)}
+.ks-znak img{width:100%;height:100%}
+.ks-vhod{position:absolute;left:calc(var(--x) - var(--p));top:calc(var(--y) - 46px);width:256px;padding:8px;border-radius:20px;background:var(--white);box-shadow:0 2px 6px rgba(16,48,31,.06),0 26px 48px -20px rgba(16,48,31,.42);color:var(--ink);transform:translateY(-100%)}
+.ks-vhod::after{content:"";position:absolute;left:var(--p);bottom:-8px;width:18px;height:18px;margin-left:-9px;border-radius:0 0 4px 0;background:var(--white);transform:rotate(45deg)}
+.ks-vhod img{width:100%;height:auto;border-radius:14px}
+.ks-vhod span{display:grid;padding:12px 10px 8px}
+.ks-vhod b{font-family:var(--font-cond);font-size:18px;font-weight:600;line-height:1.25;letter-spacing:-.01em}
+.ks-vhod small{margin-top:1px;font-size:14px;line-height:1.4;color:var(--text-soft)}
+.ks-vhod em{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;font-size:15px;font-style:normal;font-weight:600;line-height:1.3;color:var(--green)}
+.ks-vhod em svg{transition:transform var(--dur) var(--ease)}
+.ks-vhod:hover em svg{transform:translateX(4px)}
+.ks-vhod:focus-visible{outline:3px solid var(--green);outline-offset:3px}
 .karta-osm,.page-hero .karta-osm{position:absolute;right:10px;bottom:6px;margin:0;font-size:12px;line-height:1.3;color:var(--text-soft)}
 /* отстъпът прави връзката лесна за натискане, без да мести надписа */
 .karta-osm a{display:inline-block;margin:-8px 0;padding:8px 0;text-decoration:underline;text-underline-offset:2px}
-@media(max-width:900px){
-  .kontakt > .container{grid-template-columns:minmax(0,1fr)}
-  .kk{aspect-ratio:16/9}
-  .kk-in{left:0;top:-14%;width:100%}
-}
-@media(max-width:560px){
-  .kd{grid-template-columns:minmax(0,1fr);gap:24px;margin-top:30px}
-  .kd dt + dd{font-size:18px}
-  .kd dd{font-size:var(--fs-4)}
-  .kd dd + dd{margin-top:8px}
-  .kd a{margin:-8px 0;padding:8px 0}
-  .kk{aspect-ratio:350/300}
-  .kk-in{left:-35%;top:-8%;width:145%}
-  .kk .kk-lyulin{display:none}
-}
 
-/* ── Страницата „Контакти“: данните в четири колони, под тях картата, после
-   формата с две колони (вляво какво да напишете, вдясно полетата). ── */
-.kt-hero{padding:48px 0 var(--space-9)}
-.kt-hero h1{max-width:none}
-.kt-hero .kt-lead{max-width:680px;margin-top:18px;font-size:var(--fs-6);line-height:var(--lh-normal);color:var(--text-soft);text-wrap:pretty}
-.kd--4{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:44px}
-.kk--sh{aspect-ratio:1200/480;margin-top:48px}
-.kk--sh .kk-in{left:0;top:-46%;width:100%}
-.kt-pod{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:16px var(--space-8);margin-top:36px}
-.kt-pod h2{font-size:clamp(22px,2.1vw,28px);line-height:1.2;letter-spacing:-.02em;color:var(--ink);text-wrap:balance}
-.kt-hero .kt-pod p{max-width:720px;margin:0;font-size:var(--fs-5);line-height:var(--lh-normal);color:var(--text);text-wrap:pretty}
-.kt-hero .kt-pod .kt-firma{margin-top:12px;font-size:var(--fs-3);color:var(--text-soft)}
-.kt-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:var(--space-6) var(--space-8);align-items:start}
-.kt-form .section-body-dark{margin-top:14px}
-.kt-form .closed-note{margin-top:16px;padding:0;background:none;color:var(--text)}
-.kt-form .closed-note::before{content:none}
-.kt-form .qform{max-width:none;padding:0;border:0;border-radius:0;box-shadow:none;background:none}
-.kt-note{margin-top:var(--space-6);font-size:var(--fs-3);color:var(--text-soft);line-height:1.6;max-width:760px}
-@media(max-width:1100px){.kd--4{grid-template-columns:repeat(2,minmax(0,1fr))}.kk--sh{aspect-ratio:1200/520}.kk--sh .kk-in{top:-32%}}
-@media(max-width:900px){.kt-pod,.kt-form{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:560px){
-  .kt-hero{padding:28px 0 56px}
-  .kd--4{grid-template-columns:minmax(0,1fr);margin-top:30px}
-  .kk--sh{aspect-ratio:350/300;margin-top:36px}
-  .kk--sh .kk-in{left:-35%;top:-8%;width:145%}
+/* ── Страницата „Контакти“: формата е в картон, а до нея са снимката и районът ── */
+.kt-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:var(--space-7) var(--space-8);align-items:start}
+.kt-form .qform{max-width:none;padding:40px 44px 44px;border:0;border-radius:28px;background:var(--cream);box-shadow:none}
+.kt-form .qform :is(input:not([type=checkbox]),select,textarea){background-color:var(--white)}
+.kt-form .qform textarea{min-height:120px}
+.kt-zagl{margin-bottom:28px}
+.kt-zagl h2{font-size:clamp(28px,3vw,40px);line-height:1.1;letter-spacing:-.03em;color:var(--ink)}
+.kt-zagl p{margin-top:12px;font-size:var(--fs-5);line-height:1.6;color:var(--text);text-wrap:pretty}
+.kt-zagl .closed-note{font-size:var(--fs-3);background:none;padding:0;color:var(--text-soft)}
+.kt-zagl .closed-note::before{content:none}
+.kt-do img,.kt-rayon img{width:100%;height:auto;border-radius:24px}
+.kt-do h2{margin-top:30px;font-size:clamp(22px,2.1vw,28px);line-height:1.2;letter-spacing:-.02em;color:var(--ink);text-wrap:balance}
+.kt-do .kt-note{margin-top:22px;font-size:var(--fs-3);line-height:1.6;color:var(--text-soft);text-wrap:pretty}
+.kt-rayon{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,572px);gap:var(--space-6) var(--space-8);align-items:center}
+.kt-rayon p{margin-top:16px;font-size:var(--fs-5);line-height:1.7;color:var(--text);text-wrap:pretty}
+.kt-rayon .kt-firma{font-size:var(--fs-3);color:var(--text-soft)}
+.kt-rayon .btn{margin-top:28px}
+
+/* Името на квартал или булевард се вижда само там, където има място за него. */
+@media(min-width:1500px){.ks{--x:calc(50% + 250px);--m:.92}.ks-in .ks-botev{display:none}}
+@media(min-width:1800px){.ks{--x:calc(50% + 270px);--m:1.06}.ks-in .ks-slivnica{display:none}}
+@media(min-width:2100px){.ks{--x:calc(50% + 330px);--m:1.5}.ks-in .ks-lomsko{display:none}}
+@media(min-width:3000px){.ks{--m:2.2}.ks-in .ks-nadezhda{display:none}}
+@media(max-width:1240px){.ks-in .ks-botev{display:none}}
+@media(max-width:1180px){.ks{--x:calc(100% - 214px)}.ks-karton{width:min(100%,490px)}.ks-gore{padding:32px 32px 30px}.ks-danni{padding:26px 32px 30px}}
+@media(max-width:1000px){.ks-in .ks-lomsko{display:none}.kt-form{grid-template-columns:minmax(0,1fr)}.kt-do picture{display:none}.kt-do h2{margin-top:0}.kt-rayon{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-6)}}
+@media(max-width:960px){
+  /* На тесен екран картонът става част от страницата, а картата идва под него. */
+  .ks{--x:46%;--y:66%;--m:.72}
+  .ks > .container{display:block;min-height:0;padding-top:32px;padding-bottom:36px}
+  .ks-karton{width:auto;overflow:visible;border-radius:0;background:none;box-shadow:none}
+  .ks-gore,.ks-danni{padding:0;background:none}
+  .ks-danni{margin-top:34px}
+  .ks-karta{position:relative;height:490px}
+}
+@media(max-width:640px){
+  .ks{--x:50%;--y:290px;--m:.62;--p:128px}
+  .ks-act .btn{width:100%}
+  .ks-karta{height:480px}
+  .ks-vhod small{display:none}
+  .ks-vhod em{margin-top:6px}
+  .ks-in i{font-size:13px}
+  .ks-in :is(.ks-iliyanci,.ks-rozhen,.ks-hadzhi,.ks-levski,.ks-tangenta){display:none}
+  .kt-sek{padding-top:0}
+  .kt-form .qform{margin:0 calc(var(--gutter)*-1);padding:36px var(--gutter) 40px;border-radius:0}
+  .kt-do picture{display:block}
+  .kt-do h2{margin-top:26px}
+  .kt-rayon{grid-template-columns:minmax(0,1fr)}
+  .kt-rayon .btn{width:100%}
 }
 
 @media(max-width:1100px){
@@ -1364,6 +1386,18 @@ p > .link-cta,li > .link-cta{display:inline;min-height:0;text-decoration:underli
 @media(min-width:641px) and (max-width:900px){
   .flow:has(> :nth-child(4)),.steps-grid:has(> :nth-child(4)),.docs.docs-4,.grid-4:has(> .icard){grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:30px}
 }
+
+/* Стъпките в тясна колона до формата: линията е отвесна и на широк екран */
+@media(min-width:1001px){
+  .steps-grid.steps-grid--v{grid-auto-flow:row;grid-template-columns:minmax(0,1fr);gap:0;margin-top:22px}
+  .steps-grid--v > .step-card,.steps-grid--v > .step-card:last-child{display:block;padding:0 0 22px 28px}
+  .steps-grid--v > .step-card:last-child{padding-bottom:0}
+  .steps-grid--v > .step-card::before{top:.62em;bottom:-.62em;right:auto;width:13px;height:auto;background:linear-gradient(var(--fern),var(--fern)) left/2.5px 100% no-repeat,linear-gradient(var(--fern),var(--fern)) top/100% 2.5px no-repeat}
+  .steps-grid--v > .step-card:last-child::before{top:.62em;bottom:0;right:auto;width:13px;height:auto;background:linear-gradient(var(--fern),var(--fern)) left/2.5px 100% no-repeat,linear-gradient(var(--fern),var(--fern)) top/100% 2.5px no-repeat,linear-gradient(var(--fern),var(--fern)) bottom/100% 2.5px no-repeat}
+  .steps-grid--v .step-card h3{margin:6px 0 4px}
+  .steps-grid--v .step-card p{max-width:none}
+}
+.kt-do .steps-grid{margin-top:22px}
 
 /* ── Рисунките: камион, вагон, контейнер. Една и съща мярка: 1 м = 50 единици ── */
 .ris{display:block;width:100%;height:auto}

@@ -17,9 +17,11 @@ PAGES = ['', 'za-nas/', 'izkupuvane-metal/', 'kakvo-izkupuvame/', 'izkupuvane-zh
          'izkupuvane-metal/brakuvane/', 'uslugi/', 'uslugi/demontazh/', 'uslugi/konteyneri/',
          'izkupuvane-ot-adres/', 'izkupuvane-metal/kodove-otpadaci/', 'ceni/', 'rechnik/', 'kontakti/']
 
-# Копчета, рисунки и надписи по картата не са текст за четене.
+# Копчета, рисунки, надписи по картата и полета на формата не са текст за четене.
+# „closed-note“ се вижда само извън работно време, затова също не влиза.
 MAHNI = {'script', 'style', 'svg', 'picture', 'iframe', 'video', 'button', 'noscript'}
-KLASOVE = {'crumb', 'cta-band', 'tour-nav', 'tour-hint', 'karta-osm', 'kk'}
+KLASOVE = {'crumb', 'cta-band', 'tour-nav', 'tour-hint', 'karta-osm', 'ks-karta',
+           'closed-note', 'field', 'form-note'}
 PRAZNI = {'img', 'br', 'hr', 'input', 'source', 'wbr', 'link', 'meta'}
 
 class Tekst(HTMLParser):
