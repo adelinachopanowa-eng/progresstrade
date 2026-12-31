@@ -1409,22 +1409,6 @@ p > .link-cta,li > .link-cta{display:inline;min-height:0;text-decoration:underli
 .ris .t-kup{fill:#7c5038}.ris .t-m1{fill:#a9633f}.ris .t-m2{fill:#8f9d96}.ris .t-m3{fill:#c98f63}
 .ris .t-znak{fill:#fff;opacity:.92}.ris .t-zemya{fill:#d3dfd6}.ris .t-beton{fill:#b4c3b9}.ris .t-plat{fill:#5f7267}.ris .t-kletka{fill:#33443a}.ris .t-traversa{fill:#a3b3a8}.ris .t-relsa{fill:#5f7267}
 
-/* ── Дворът: оградата е очертана върху снимката, а табелките водят към обяснението ── */
-.dvor-in{position:relative}
-.dvor-lin{position:absolute;inset:0;width:100%;height:100%}
-.dvor-lin path{fill:none;stroke-linejoin:round;stroke-linecap:round}
-.dvor-ograda path{stroke:#ffc83d;stroke-width:4.5;stroke-dasharray:1 1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.55));animation:ograda 2.2s .5s cubic-bezier(.5,0,.2,1) both}
-.dvor-vodach path{stroke:var(--white);stroke-width:2.5}
-.dvor-vodach circle{fill:var(--white);stroke:rgba(16,48,31,.55);stroke-width:2}
-@keyframes ograda{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-.mq{position:absolute;display:block;padding:7px 12px;border-radius:9px;background:var(--white);box-shadow:0 6px 18px -8px rgba(0,0,0,.6);font-family:var(--font-cond);font-size:15px;font-weight:500;line-height:1.2;white-space:nowrap;color:var(--ink);transition:background-color var(--dur-fast)}
-.mq b{font-weight:600}
-a.mq::after{content:"";position:absolute;inset:-7px}
-a.mq:hover{background:var(--yellow-soft)}
-a.mq:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-.mq-plosht{padding:9px 16px;background:var(--yellow);font-size:clamp(18px,1.9vw,24px);font-weight:600;letter-spacing:-.02em;transform:translate(-50%,-50%) rotate(-2.4deg)}
-@media(prefers-reduced-motion:reduce){.dvor-ograda path{animation:none}}
-
 /* ── Претеглянето: камионът минава пълен и празен, а разликата е вашият метал ──
    Тръгва само, когато се покаже на екрана (js/main.js). Дължините са в мащаб:
    цялата линия е 38 540 кг. Зеленото е камионът, ръждивото е металът в него. */
@@ -1599,14 +1583,8 @@ a.mq:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
   .pt-red .nie{display:none}
 }
 @media(max-width:760px){
-  .mq{padding:4px 7px;border-radius:6px;font-size:12.5px}
-  a.mq::after{inset:-9px}
-  .mq-shir{display:none}
-  .mq-plosht{left:31%!important;padding:5px 9px;font-size:15px}
   .home .dvor{margin:var(--space-5) calc(var(--gutter)*-1) 0}
   .home .dvor picture{border-radius:0}
-  .dvor-ograda path{stroke-width:9}
-  .dvor-vodach{display:none}
   .kn{margin-top:22px}
   .kn .ris{height:112px}
   .kn-m{gap:14px 4px;margin-top:20px}
